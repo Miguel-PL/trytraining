@@ -100,9 +100,15 @@ class ExerciseController extends Controller
 
         // Filtrar por categoría
         if ($request->has('category_id')) {
-            $query->whereHas('categories', function ($q) use ($request) {
-                $q->where('categories.id', $request->category_id);
-            });
+            $categoryId = $request->query('category_id');
+
+            if ($categoryId === '__none__') {
+                $query->whereDoesntHave('categories');
+            } elseif (filled($categoryId)) {
+                $query->whereHas('categories', function ($q) use ($categoryId) {
+                    $q->where('categories.id', $categoryId);
+                });
+            }
         }
 
         $driver = DB::getDriverName();
